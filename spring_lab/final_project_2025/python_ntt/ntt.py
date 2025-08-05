@@ -12,7 +12,7 @@ import tqdm
 N = 1024
 Q = 12 * 1024 + 1  # 12289
 # order(G) = 12288
-G = 1148
+G = 7447
 # Ninv = pow(N, -1, Q)  # N^-1 mod Q
 # Q0I = 12287
 
@@ -241,14 +241,10 @@ def gen_ntt(a: list[int], n: int = N) -> None:
         f.write("\n".join(f"{x:08x}" for x in a_ro) + "\n")
 
     # Input in Montgomery form, bit-reverse order
-    # with open(INTT_OUT_M_FILE, "w") as f:
-    #     f.write("\n".join(f"{x}" for x in a_ro_m) + "\n")
-    # with open(INTT_OUT_HEX_M_FILE, "w") as f:
-    #     f.write("\n".join(f"{x:08x}" for x in a_ro_m) + "\n")
     with open(INTT_OUT_M_FILE, "w") as f:
-        f.write("\n".join(f"{x}" for x in a_ro) + "\n")
+        f.write("\n".join(f"{x}" for x in a_ro_m) + "\n")
     with open(INTT_OUT_HEX_M_FILE, "w") as f:
-        f.write("\n".join(f"{x:08x}" for x in a_ro) + "\n")
+        f.write("\n".join(f"{x:08x}" for x in a_ro_m) + "\n")
 
     Ninv: int = pow(n, -1, Q)  # N^-1 mod Q
     a_ntt_ro_divn_m: list[int] = [
@@ -256,7 +252,11 @@ def gen_ntt(a: list[int], n: int = N) -> None:
     ]  # Divide by N in Montgomery form
     with open("ntt_out_div_n_hex_m.txt", "w") as f:
         f.write("\n".join(f"{x:08x}" for x in a_ntt_ro_divn_m) + "\n")
-    assert [(x * n) % Q for x in a_ntt_ro_divn_m] == a_ntt_ro_m, "NTT output in Montgomery form did not match NTT output divided by N."
+    assert [
+        (x * n) % Q for x in a_ntt_ro_divn_m
+    ] == a_ntt_ro_m, (
+        "NTT output in Montgomery form did not match NTT output divided by N."
+    )
 
     # Verify if (a_m, and a_ntt_ro_m) match the NTT result by matrix multiplication
     Rinv: int = pow(R, -1, Q)  # R^-1 mod Q
@@ -307,6 +307,16 @@ def main():
                 break
     with open("g.txt", "w") as f:
         f.write("\n".join(f"{x}" for x in g) + "\n")
+
+    # target = 1826
+    # p = (Q - 1) // 2048
+    # for p in range(1, Q):
+    #     if pow(target, p, Q) == 1:
+    #         print(f"Order of {target} is {p}.")
+    #         break
+    # for x in range(1, Q):
+    #     if pow(x, p, Q) == target:
+    #         print(f"Found x: {x}")
 
     # Verify the NTT
     for i in tqdm.tqdm(range(10), desc="Verifying NTT"):
